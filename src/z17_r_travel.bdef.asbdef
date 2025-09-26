@@ -10,6 +10,7 @@ total etag LocChangedAt
 authorization master ( instance )
 etag master LocChangedAt
 early numbering
+with additional save
 {
   create ( authorization : global, features : global );
   update ( features : instance );
@@ -116,9 +117,9 @@ early numbering
 }
 
 define behavior for Z17_R_TRAVELITEM alias Item
-persistent table z17_tritem
-//with unmanaged save
-with additional save
+//persistent table z17_tritem
+with unmanaged save
+//with additional save
 draft table z17_travelitem_d
 lock dependent by _Travel
 authorization dependent by _Travel

@@ -1,124 +1,124 @@
-*CLASS lsc_z17_r_travel DEFINITION INHERITING FROM cl_abap_behavior_saver.
-*
-*  PROTECTED SECTION.
-*    METHODS save_modified REDEFINITION.
-*
-*  PRIVATE SECTION.
-*    METHODS
-*      map_message
-*        IMPORTING i_msg        TYPE symsg
-*        RETURNING VALUE(r_msg) TYPE REF TO if_abap_behv_message.
-*
-*ENDCLASS.
-*
-*
-*CLASS lsc_z17_r_travel IMPLEMENTATION.
-*  METHOD save_modified.
-*    DATA(model) = NEW zcl_s4d437_tritem( i_table_name = 'Z17_TRITEM' ).
-*
-*    LOOP AT delete-item ASSIGNING FIELD-SYMBOL(<item_d>).
-*
-*      " Without message handling
-*      "        model->delete_item( i_uuid = <item_d>-itemuuid ).
-*      " With message handling
-*      DATA(msg_d) = model->delete_item( i_uuid = <item_d>-itemuuid ).
-*
-*      IF msg_d IS NOT INITIAL.
-*        APPEND VALUE #( %tky-itemuuid = <item_d>-itemuuid
-*                        %msg          = map_message( msg_d ) )
-*               TO reported-item.
-*      ENDIF.
-*
-*    ENDLOOP.
-*
-*    LOOP AT create-item ASSIGNING FIELD-SYMBOL(<item_c>).
-*
-*      DATA(msg_c) = model->create_item( i_item = CORRESPONDING #( <item_c> MAPPING FROM ENTITY ) ).
-*
-*      IF msg_c IS NOT INITIAL.
-*        APPEND VALUE #( %tky-itemuuid = <item_c>-itemuuid
-*                        %msg          = map_message( msg_c ) )
-*               TO reported-item.
-*      ENDIF.
-*
-*    ENDLOOP.
-*
-*    LOOP AT update-item ASSIGNING FIELD-SYMBOL(<item_u>).
-*
-**       model->update_item(
-**               i_item  = CORRESPONDING #( <item_u> MAPPING FROM ENTITY )
-**               i_itemx = CORRESPONDING #( <item_u> MAPPING FROM ENTITY
-**                                                   USING CONTROL )
-**             ).
-*
-*      DATA(msg_u) = model->update_item( i_item  = CORRESPONDING #( <item_u> MAPPING FROM ENTITY )
-*                                        i_itemx = CORRESPONDING #( <item_u> MAPPING FROM ENTITY
-*                                                                            USING CONTROL ) ).
-*
-*      IF msg_u IS NOT INITIAL.
-*        APPEND VALUE #( %tky-itemuuid = <item_u>-itemuuid
-*                        %msg          = map_message( msg_u ) )
-*               TO reported-item.
-*      ENDIF.
-*
-*    ENDLOOP.
-*
-*    " For Even Logic
-*    IF create-travel IS NOT INITIAL.
-*
-*      " TODO: variable is assigned but only used in commented-out code (ABAP cleaner)
-*      DATA lt_eventin TYPE TABLE FOR EVENT z17_r_travel~TravelCreated.
-*
-*      lt_eventin = VALUE #( FOR ls_travel IN create-travel
-*                            ( agencyid = ls_travel-AgencyId
-*                              TravelId = ls_travel-TravelId
-*                              origin   = 'Z17_R_TRAVEL' ) ).
-*
-**      RAISE ENTITY EVENT Z17_R_Travel~TravelCreated
-**            FROM CORRESPONDING #( create-travel ).
-***             FROM lt_eventin.
+CLASS lsc_z17_r_travel DEFINITION INHERITING FROM cl_abap_behavior_saver.
+
+  PROTECTED SECTION.
+    METHODS save_modified REDEFINITION.
+
+  PRIVATE SECTION.
+    METHODS
+      map_message
+        IMPORTING i_msg        TYPE symsg
+        RETURNING VALUE(r_msg) TYPE REF TO if_abap_behv_message.
+
+ENDCLASS.
+
+
+CLASS lsc_z17_r_travel IMPLEMENTATION.
+  METHOD save_modified.
+    DATA(model) = NEW zcl_s4d437_tritem( i_table_name = 'Z17_TRITEM' ).
+
+    LOOP AT delete-item ASSIGNING FIELD-SYMBOL(<item_d>).
+
+      " Without message handling
+      "        model->delete_item( i_uuid = <item_d>-itemuuid ).
+      " With message handling
+      DATA(msg_d) = model->delete_item( i_uuid = <item_d>-itemuuid ).
+
+      IF msg_d IS NOT INITIAL.
+        APPEND VALUE #( %tky-itemuuid = <item_d>-itemuuid
+                        %msg          = map_message( msg_d ) )
+               TO reported-item.
+      ENDIF.
+
+    ENDLOOP.
+
+    LOOP AT create-item ASSIGNING FIELD-SYMBOL(<item_c>).
+
+      DATA(msg_c) = model->create_item( i_item = CORRESPONDING #( <item_c> MAPPING FROM ENTITY ) ).
+
+      IF msg_c IS NOT INITIAL.
+        APPEND VALUE #( %tky-itemuuid = <item_c>-itemuuid
+                        %msg          = map_message( msg_c ) )
+               TO reported-item.
+      ENDIF.
+
+    ENDLOOP.
+
+    LOOP AT update-item ASSIGNING FIELD-SYMBOL(<item_u>).
+
+*       model->update_item(
+*               i_item  = CORRESPONDING #( <item_u> MAPPING FROM ENTITY )
+*               i_itemx = CORRESPONDING #( <item_u> MAPPING FROM ENTITY
+*                                                   USING CONTROL )
+*             ).
+
+      DATA(msg_u) = model->update_item( i_item  = CORRESPONDING #( <item_u> MAPPING FROM ENTITY )
+                                        i_itemx = CORRESPONDING #( <item_u> MAPPING FROM ENTITY
+                                                                            USING CONTROL ) ).
+
+      IF msg_u IS NOT INITIAL.
+        APPEND VALUE #( %tky-itemuuid = <item_u>-itemuuid
+                        %msg          = map_message( msg_u ) )
+               TO reported-item.
+      ENDIF.
+
+    ENDLOOP.
+
+    " For Even Logic
+    IF create-travel IS NOT INITIAL.
+
+      " TODO: variable is assigned but only used in commented-out code (ABAP cleaner)
+      DATA lt_eventin TYPE TABLE FOR EVENT z17_r_travel~TravelCreated.
+
+      lt_eventin = VALUE #( FOR ls_travel IN create-travel
+                            ( agencyid = ls_travel-AgencyId
+                              TravelId = ls_travel-TravelId
+                              origin   = 'Z17_R_TRAVEL' ) ).
+
 *      RAISE ENTITY EVENT Z17_R_Travel~TravelCreated
-*            FROM VALUE #( FOR <new_travel> IN create-travel
-*                          ( AgencyId = <new_travel>-AgencyId
-*                            TravelId = <new_travel>-TravelId
-*                            origin   = 'Z17_R_TRAVEL' ) ).
-*    ENDIF.
-*  ENDMETHOD.
-*
-*  METHOD map_message.
-*    " Map message type to severity
-*    DATA(severity) = SWITCH #( i_msg-msgty
-*                               WHEN 'S' THEN if_abap_behv_message=>severity-success
-*                               WHEN 'I' THEN if_abap_behv_message=>severity-information
-*                               WHEN 'W' THEN if_abap_behv_message=>severity-warning
-*                               WHEN 'E' THEN if_abap_behv_message=>severity-error
-*                               ELSE          if_abap_behv_message=>severity-none ).
-*
-** More old-fashioned alternative with CASE ... ENDCASE structure
-**    DATA severity TYPE if_abap_behv_message=>t_severity.
-**    CASE i_msg-msgty.
-**      WHEN 'S'.
-**        severity = if_abap_behv_message=>severity-success.
-**      WHEN 'I'.
-**        severity = if_abap_behv_message=>severity-information.
-**      WHEN 'W'.
-**        severity = if_abap_behv_message=>severity-warning.
-**      WHEN 'E'.
-**        severity = if_abap_behv_message=>severity-error.
-**      WHEN OTHERS.
-**        severity = if_abap_behv_message=>severity-none.
-**    ENDCASE.
-*
-*    " create Message object
-*    r_msg = new_message( id       = i_msg-msgid
-*                         number   = i_msg-msgno
-*                         severity = severity
-*                         v1       = i_msg-msgv1
-*                         v2       = i_msg-msgv2
-*                         v3       = i_msg-msgv3
-*                         v4       = i_msg-msgv4 ).
-*  ENDMETHOD.
-*ENDCLASS.
+*            FROM CORRESPONDING #( create-travel ).
+**             FROM lt_eventin.
+      RAISE ENTITY EVENT Z17_R_Travel~TravelCreated
+            FROM VALUE #( FOR <new_travel> IN create-travel
+                          ( AgencyId = <new_travel>-AgencyId
+                            TravelId = <new_travel>-TravelId
+                            origin   = 'Z17_R_TRAVEL' ) ).
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD map_message.
+    " Map message type to severity
+    DATA(severity) = SWITCH #( i_msg-msgty
+                               WHEN 'S' THEN if_abap_behv_message=>severity-success
+                               WHEN 'I' THEN if_abap_behv_message=>severity-information
+                               WHEN 'W' THEN if_abap_behv_message=>severity-warning
+                               WHEN 'E' THEN if_abap_behv_message=>severity-error
+                               ELSE          if_abap_behv_message=>severity-none ).
+
+* More old-fashioned alternative with CASE ... ENDCASE structure
+*    DATA severity TYPE if_abap_behv_message=>t_severity.
+*    CASE i_msg-msgty.
+*      WHEN 'S'.
+*        severity = if_abap_behv_message=>severity-success.
+*      WHEN 'I'.
+*        severity = if_abap_behv_message=>severity-information.
+*      WHEN 'W'.
+*        severity = if_abap_behv_message=>severity-warning.
+*      WHEN 'E'.
+*        severity = if_abap_behv_message=>severity-error.
+*      WHEN OTHERS.
+*        severity = if_abap_behv_message=>severity-none.
+*    ENDCASE.
+
+    " create Message object
+    r_msg = new_message( id       = i_msg-msgid
+                         number   = i_msg-msgno
+                         severity = severity
+                         v1       = i_msg-msgv1
+                         v2       = i_msg-msgv2
+                         v3       = i_msg-msgv3
+                         v4       = i_msg-msgv4 ).
+  ENDMETHOD.
+ENDCLASS.
 
 
 CLASS lhc_Travel DEFINITION INHERITING FROM cl_abap_behavior_handler.
