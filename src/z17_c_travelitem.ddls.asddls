@@ -1,9 +1,18 @@
+@AbapCatalog.viewEnhancementCategory: [#PROJECTION_LIST]   //equals the default and is optional
+
+@AbapCatalog.extensibility: {
+  extensible: true,
+  allowNewDatasources: false,
+  dataSources: ['Item'],
+  elementSuffix: 'Z17'
+}
+
 @EndUserText.label: 'Flight Travel Item (Projection)'
-@AccessControl.authorizationCheck: #NOT_ALLOWED
+@AccessControl.authorizationCheck: #NOT_REQUIRED
 @Metadata.allowExtensions: true
 define view entity Z17_C_TRAVELITEM
 //  provider contract transactional_query
-  as projection on Z17_R_TRAVELITEM
+  as projection on Z17_R_TRAVELITEM as Item
   {
     key ItemUuid,
         AgencyId,
